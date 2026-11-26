@@ -2,7 +2,7 @@ import { OrbitControls } from '@react-three/drei'
 
 import Ground from './Ground'
 import Lighting from './Lighting'
-import TestCube from './TestCube'
+import Player from '../player/Player'
 
 function World() {
   return (
@@ -13,12 +13,12 @@ function World() {
 
       <Ground />
 
-      <TestCube />
+      <Player />
 
       <OrbitControls
         makeDefault
         enableDamping
-        minDistance={5}
+        minDistance={3}
         maxDistance={60}
         maxPolarAngle={Math.PI / 2 - 0.05}
       />
