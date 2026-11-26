@@ -15,7 +15,7 @@ function App() {
       <Canvas
         shadows
         camera={{
-          position: [10, 8, 10],
+          position: [0, 5, -8],
           fov: 50,
           near: 0.1,
           far: 500,
