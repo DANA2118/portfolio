@@ -1,5 +1,7 @@
-import { useRef } from 'react'
-import * as THREE from 'three'
+import {
+  RigidBody,
+  CuboidCollider,
+} from '@react-three/rapier'
 
 import VehicleModel from './VehicleModel'
 
@@ -12,15 +14,20 @@ function Vehicle({
   position = [6, 0, 6],
   color = '#2563eb',
 }: VehicleProps) {
-  const vehicleRef = useRef<THREE.Group>(null)
-
   return (
-    <group
-      ref={vehicleRef}
+    <RigidBody
+      type="fixed"
       position={position}
+      colliders={false}
     >
+      <CuboidCollider
+        args={[1.05, 0.77, 2.31]}
+        position={[0, 0.77, 0]}
+      />
+
       <VehicleModel color={color} />
-    </group>
+
+    </RigidBody>
   )
 }
 
