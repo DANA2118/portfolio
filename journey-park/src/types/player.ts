@@ -1,0 +1,1 @@
+export type PlayerAnimation = 'Idle' | 'Walk' | 'Run'

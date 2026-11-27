@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Journey Park – character converter</title>
+<style>body{font:16px system-ui,sans-serif;max-width:660px;margin:48px auto;padding:0 20px;background:#f4f6f8;color:#17232d} label{display:block;margin:18px 0} input{display:block;margin-top:6px} button{padding:12px 18px;cursor:pointer} pre{white-space:pre-wrap;background:white;padding:16px;border-radius:8px} a{display:inline-block;margin:16px 0}</style></head>
+<body><h1>Journey Park character converter</h1><p>Select the three original Mixamo files. Processing happens in this browser; nothing is uploaded.</p>
+<label>Idle (Breathing Idle.fbx)<input id="idle" type="file" accept=".fbx"></label>
+<label>Walk (Walking.fbx)<input id="walk" type="file" accept=".fbx"></label>
+<label>Run (Running.fbx)<input id="run" type="file" accept=".fbx"></label>
+<label>Maximum texture dimension <select id="texture"><option value="2048">2048 px (recommended)</option><option value="1024">1024 px (smaller)</option></select></label>
+<button id="convert">Convert to GLB</button><pre id="status" role="status">Ready.</pre><a id="download" hidden download="traveller.glb">Save traveller.glb</a>
+<script type="module">
+import { LoadingManager, PropertyBinding } from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const $ = id => document.getElementById(id);
+let outputURL;
+const log = message => { $('status').textContent += '\n' + message; };
+async function loadFBX(file) {
+  const buffer = await file.arrayBuffer();
+  const manager = new LoadingManager();
+  let done, fail;
+  const images = new Promise((resolve,reject)=>{done=resolve;fail=reject;});
+  // Register a sentinel so even files without images complete the manager.
+  manager.onLoad = done;
+  manager.onError = url => fail(new Error('Could not load a texture: '+url));
+  manager.itemStart('parse');
+  let model;
+  try { model = new FBXLoader(manager).parse(buffer, ''); }
+  catch (error) { done(); throw error; }
+  finally { manager.itemEnd('parse'); }
+  await images;
+  return model;
+}
+function getClip(model,name,root) {
+  const source = [...model.animations].filter(c=>c.tracks.length && c.duration>0).sort((a,b)=>b.tracks.length-a.tracks.length || b.duration-a.duration)[0];
+  if (!source) throw new Error('No usable animation found: '+name);
+  const clip = source.clone(); clip.name=name;
+  for (const track of clip.tracks) {
+    const binding=PropertyBinding.parseTrackName(track.name);
+    if (!PropertyBinding.findNode(root,binding.nodeName)) throw new Error('Animation target missing: '+track.name);
+    // Keep the hip's vertical bob, but remove horizontal root travel.
+    if (name!=='Idle' && /hips$/i.test(binding.nodeName || '') && binding.propertyName==='position' && track.getValueSize()===3) {
+      const x=track.values[0],z=track.values[2];
+      for(let i=0;i<track.values.length;i+=3){track.values[i]=x;track.values[i+2]=z;}
+    }
+  }
+  log(`${name}: ${clip.duration.toFixed(2)} seconds, ${clip.tracks.length} tracks`);
+  return clip;
+}
+$('convert').onclick=async()=>{
+  const files=['idle','walk','run'].map(id=>$(id).files[0]);
+  if(files.some(f=>!f)){ $('status').textContent='Select all three files first.'; return; }
+  $('convert').disabled=true; $('download').hidden=true; $('status').textContent='Reading FBX files…';
+  if(outputURL){URL.revokeObjectURL(outputURL);outputURL=undefined;}
+  try {
+    const root=await loadFBX(files[0]);
+    let skins=0; root.traverse(o=>{if(o.isSkinnedMesh) skins++;});
+    if(!skins) throw new Error('Idle file has no skinned mesh.');
+    log(`Found ${skins} skinned meshes.`);
+    const clips=[getClip(root,'Idle',root)];
+    for(const [i,name] of [[1,'Walk'],[2,'Run']]){
+      const model=await loadFBX(files[i]); clips.push(getClip(model,name,root));
+    }
+    root.animations=clips; root.updateMatrixWorld(true);
+    log('Exporting GLB…');
+    const buffer=await new GLTFExporter().parseAsync(root,{binary:true,animations:clips,onlyVisible:false,maxTextureSize:Number($('texture').value)});
+    if(!(buffer instanceof ArrayBuffer)) throw new Error('Exporter did not return a binary GLB.');
+    log('Checking exported file…');
+    const check=await new GLTFLoader().parseAsync(buffer,'');
+    let exportedSkins=0;check.scene.traverse(o=>{if(o.isSkinnedMesh)exportedSkins++;});
+    if(exportedSkins!==skins || !['Idle','Walk','Run'].every(n=>check.animations.some(c=>c.name===n&&c.tracks.length))) throw new Error('Export validation failed: missing skins or animation clips.');
+    outputURL=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
+    $('download').href=outputURL; $('download').hidden=false;
+    log(`Success: ${(buffer.byteLength/1048576).toFixed(2)} MiB, ${exportedSkins} skinned meshes, animations: ${check.animations.map(c=>c.name).join(', ')}.`);
+  } catch(error){console.error(error);log('Error: '+(error.message||error));}
+  finally{$('convert').disabled=false;}
+};
+</script></body></html>
