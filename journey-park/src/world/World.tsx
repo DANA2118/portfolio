@@ -1,13 +1,35 @@
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
+
 import { Physics } from '@react-three/rapier'
+
+import type { RapierRigidBody } from '@react-three/rapier'
+
+import * as THREE from 'three'
 
 import Ground from './Ground'
 import Lighting from './Lighting'
+
 import Player from '../player/Player'
 import Vehicle from '../vehicles/Vehicle'
+
 import WorldColliders from '../physics/WorldColliders'
 
+import VehicleInteraction from '../controls/VehicleInteraction'
+import ThirdPersonCamera from '../camera/ThirdPersonCamera'
+
 function World() {
+  const playerBodyRef =
+    useRef<RapierRigidBody>(null)
+
+  const vehicleBodyRef =
+    useRef<RapierRigidBody>(null)
+
+  const playerRef =
+    useRef<THREE.Group>(null)
+
+  const vehicleRef =
+    useRef<THREE.Group>(null)
+
   return (
     <>
       <color
@@ -27,16 +49,30 @@ function World() {
         >
           <WorldColliders />
 
-          <Player />
+          <Player
+            bodyRef={playerBodyRef}
+            playerRef={playerRef}
+          />
 
           <Vehicle
+            bodyRef={vehicleBodyRef}
+            vehicleRef={vehicleRef}
             position={[6, 0, 6]}
             color="#2563eb"
           />
 
+          <VehicleInteraction
+            playerBodyRef={playerBodyRef}
+            vehicleBodyRef={vehicleBodyRef}
+          />
+
+          <ThirdPersonCamera
+            playerRef={playerRef}
+            vehicleRef={vehicleRef}
+          />
+
         </Physics>
       </Suspense>
-
     </>
   )
 }

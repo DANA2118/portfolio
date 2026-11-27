@@ -19,6 +19,7 @@ import * as THREE from 'three'
 import useKeyboardControls from '../controls/useKeyboardControls'
 
 import type { PlayerAnimation } from '../types/player'
+import { useGameStore } from '../store/gameStore'
 
 interface PlayerControllerProps {
   playerRef: RefObject<THREE.Group | null>
@@ -74,6 +75,15 @@ function PlayerController({
     const controller = controllerRef.current
 
     if (!player || !body || !collider || !controller) {
+      return
+    }
+
+    if (useGameStore.getState().mode !== 'ON_FOOT') {
+      if (currentAnimation.current !== 'Idle') {
+        currentAnimation.current = 'Idle'
+        onAnimationChange('Idle')
+      }
+
       return
     }
 

@@ -4,6 +4,8 @@ import {
   useState,
 } from 'react'
 
+import type { RefObject } from 'react'
+
 import {
   RigidBody,
   CapsuleCollider,
@@ -18,18 +20,23 @@ import * as THREE from 'three'
 
 import PlayerModel from './PlayerModel'
 import PlayerController from './PlayerController'
-import ThirdPersonCamera from '../camera/ThirdPersonCamera'
 
 import type { PlayerAnimation } from '../types/player'
+import { useGameStore } from '../store/gameStore'
 
-function Player() {
-  const playerRef = useRef<THREE.Group>(null)
+interface PlayerProps {
+  bodyRef: RefObject<RapierRigidBody | null>
+  playerRef: RefObject<THREE.Group | null>
+}
 
-  const bodyRef =
-    useRef<RapierRigidBody>(null)
-
+function Player({
+  bodyRef,
+  playerRef,
+}: PlayerProps) {
   const colliderRef =
     useRef<RapierCollider>(null)
+
+  const mode = useGameStore((state) => state.mode)
 
   const [animation, setAnimation] =
     useState<PlayerAnimation>('Idle')
@@ -48,7 +55,10 @@ function Player() {
           position={[0, 0.9, 0]}
         />
 
-        <group ref={playerRef}>
+        <group
+          ref={playerRef}
+          visible={mode === 'ON_FOOT'}
+        >
           <Suspense fallback={null}>
             <PlayerModel animation={animation} />
           </Suspense>
@@ -60,10 +70,6 @@ function Player() {
         bodyRef={bodyRef}
         colliderRef={colliderRef}
         onAnimationChange={setAnimation}
-      />
-
-      <ThirdPersonCamera
-        targetRef={playerRef}
       />
     </>
   )

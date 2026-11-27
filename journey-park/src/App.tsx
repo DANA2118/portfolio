@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber'
 
 import World from './world/World'
 import './App.css'
+import GameHUD from './components/GameHUD'
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
       >
         <World />
       </Canvas>
+      <GameHUD />
 
     </main>
   )
