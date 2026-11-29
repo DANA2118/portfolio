@@ -10,10 +10,7 @@ import { OrbitControls } from '@react-three/drei'
 
 import * as THREE from 'three'
 
-import {
-  useGameStore,
-} from '../store/gameStore'
-
+import { useGameStore } from '../store/gameStore'
 import type { GameMode } from '../store/gameStore'
 
 interface ThirdPersonCameraProps {
@@ -28,17 +25,25 @@ function ThirdPersonCamera({
   const controlsRef =
     useRef<ComponentRef<typeof OrbitControls>>(null)
 
-  const previousMode =
-    useRef<GameMode>('ON_FOOT')
+  const previousMode = useRef<GameMode>('ON_FOOT')
 
-  const targetPosition =
-    useRef(new THREE.Vector3())
+  const previousYaw = useRef(0)
 
-  const movement =
-    useRef(new THREE.Vector3())
+  const targetPosition = useRef(new THREE.Vector3())
+
+  const movement = useRef(new THREE.Vector3())
+
+  const offset = useRef(new THREE.Vector3())
+
+  const quaternion = useRef(new THREE.Quaternion())
+
+  const euler = useRef(new THREE.Euler())
+
+  const up = useRef(new THREE.Vector3(0, 1, 0))
 
   useFrame(({ camera }) => {
     const controls = controlsRef.current
+
     const mode = useGameStore.getState().mode
 
     const target =
@@ -48,42 +53,46 @@ function ThirdPersonCamera({
 
     if (!target || !controls) return
 
-    target.getWorldPosition(
-      targetPosition.current
-    )
+    target.getWorldPosition(targetPosition.current)
 
     targetPosition.current.y +=
       mode === 'DRIVING' ? 0.9 : 1.2
 
-    if (previousMode.current !== mode) {
-      // Reset the camera when switching targets
-      const rotation =
-        target.getWorldQuaternion(
-          new THREE.Quaternion()
-        )
+    target.getWorldQuaternion(quaternion.current)
 
-      const offset = new THREE.Vector3(
+    euler.current.setFromQuaternion(
+      quaternion.current,
+      'YXZ'
+    )
+
+    const yaw = euler.current.y
+
+    // Switch between player and vehicle cameras
+    if (previousMode.current !== mode) {
+      offset.current.set(
         0,
-        mode === 'DRIVING' ? 5 : 3.8,
+        mode === 'DRIVING' ? 4 : 3.8,
         mode === 'DRIVING' ? -9 : -8
-      ).applyQuaternion(rotation)
+      )
+
+      offset.current.applyAxisAngle(up.current, yaw)
 
       camera.position
         .copy(targetPosition.current)
-        .add(offset)
+        .add(offset.current)
 
-      controls.target.copy(
-        targetPosition.current
-      )
+      controls.target.copy(targetPosition.current)
 
       controls.update()
 
       previousMode.current = mode
 
+      previousYaw.current = yaw
+
       return
     }
 
-    // Follow the active target
+    // Follow the active target's position
     movement.current.subVectors(
       targetPosition.current,
       controls.target
@@ -91,9 +100,31 @@ function ThirdPersonCamera({
 
     camera.position.add(movement.current)
 
-    controls.target.copy(
-      targetPosition.current
-    )
+    controls.target.copy(targetPosition.current)
+
+    // Rotate the driving camera with the vehicle
+    if (mode === 'DRIVING') {
+      const yawDifference = Math.atan2(
+        Math.sin(yaw - previousYaw.current),
+        Math.cos(yaw - previousYaw.current)
+      )
+
+      offset.current
+        .subVectors(
+          camera.position,
+          targetPosition.current
+        )
+        .applyAxisAngle(
+          up.current,
+          yawDifference
+        )
+
+      camera.position
+        .copy(targetPosition.current)
+        .add(offset.current)
+    }
+
+    previousYaw.current = yaw
   }, -2)
 
   return (

@@ -1,4 +1,5 @@
 import { useGameStore } from '../store/gameStore'
+import Speedometer from './Speedometer'
 
 function GameHUD() {
   const mode = useGameStore(
@@ -13,19 +14,29 @@ function GameHUD() {
     (state) => state.interactionMessage
   )
 
+  const vehicleSpeed = useGameStore(
+    (state) => state.vehicleSpeed
+  )
+
   return (
     <>
       <div className="game-controls">
         {mode === 'ON_FOOT' ? (
           <>
             <h3>Walking Mode</h3>
+
             <p>WASD — Move</p>
             <p>Shift — Run</p>
             <p>Mouse — Rotate camera</p>
           </>
         ) : (
           <>
-            <h3>Vehicle Mode</h3>
+            <h3>Driving Mode</h3>
+
+            <p>W — Accelerate</p>
+            <p>S — Brake / Reverse</p>
+            <p>A / D — Steer</p>
+            <p>Space — Brake</p>
             <p>E — Exit vehicle</p>
             <p>Mouse — Rotate camera</p>
           </>
@@ -40,10 +51,21 @@ function GameHUD() {
       )}
 
       {mode === 'DRIVING' && (
-        <div className="interaction-prompt">
-          <kbd>E</kbd>
-          <span>Exit vehicle</span>
-        </div>
+        <>
+          <Speedometer />
+
+          {vehicleSpeed === 0 ? (
+            <div className="interaction-prompt">
+              <kbd>E</kbd>
+              <span>Exit vehicle</span>
+            </div>
+          ) : (
+            <div className="interaction-prompt">
+              <kbd>Space</kbd>
+              <span>Brake before exiting</span>
+            </div>
+          )}
+        </>
       )}
 
       {interactionMessage && (
