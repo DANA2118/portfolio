@@ -16,14 +16,12 @@ interface VehicleProps {
   bodyRef: RefObject<RapierRigidBody | null>
   vehicleRef: RefObject<THREE.Group | null>
   position?: [number, number, number]
-  color?: string
 }
 
 function Vehicle({
   bodyRef,
   vehicleRef,
   position = [6, 0, 6],
-  color = '#2563eb',
 }: VehicleProps) {
   return (
     <>
@@ -38,15 +36,15 @@ function Vehicle({
         ccd
       >
         <CuboidCollider
-          args={[1.05, 0.77, 2.31]}
-          position={[0, 0.77, 0]}
+          args={[1.02, 0.6, 2.22]}
+          position={[0, 0.6, 0]}
           mass={1200}
           friction={0}
           restitution={0}
         />
 
         <group ref={vehicleRef}>
-          <VehicleModel color={color} />
+          <VehicleModel />
         </group>
       </RigidBody>
 

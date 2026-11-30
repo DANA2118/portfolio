@@ -1,110 +1,66 @@
-import Wheel from './Wheel'
+import { useMemo } from 'react'
+import { useGLTF } from '@react-three/drei'
 
-interface VehicleModelProps {
-  color?: string
+import * as THREE from 'three'
+
+const MODEL_PATH =
+  '/models/vehicles/corvette__low_poly.glb'
+
+const TARGET_LENGTH = 4.4
+
+function VehicleModel() {
+  const { scene } = useGLTF(MODEL_PATH)
+
+  const preparedModel = useMemo(() => {
+    const model = scene.clone(true)
+
+    model.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.castShadow = true
+        object.receiveShadow = true
+      }
+    })
+
+    model.updateMatrixWorld(true)
+
+    // Calculate the original dimensions
+    const bounds = new THREE.Box3()
+      .setFromObject(model, true)
+
+    const size = bounds.getSize(
+      new THREE.Vector3()
+    )
+
+    const center = bounds.getCenter(
+      new THREE.Vector3()
+    )
+
+    // Centre the model and align with the ground
+    const centeredModel = new THREE.Group()
+
+    centeredModel.add(model)
+
+    centeredModel.position.set(
+      -center.x,
+      -bounds.min.y,
+      -center.z
+    )
+
+    // Scale proportionally
+    const scale = TARGET_LENGTH / size.z
+
+    const vehicleGroup = new THREE.Group()
+
+    vehicleGroup.add(centeredModel)
+
+    vehicleGroup.scale.setScalar(scale)
+
+    return vehicleGroup
+  }, [scene])
+
+  return <primitive object={preparedModel} />
 }
 
-function VehicleModel({
-  color = '#2563eb',
-}: VehicleModelProps) {
-  return (
-    <group>
-
-      {/* Main car body */}
-      <mesh
-        position={[0, 0.65, 0]}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[1.8, 0.6, 4.4]} />
-        <meshStandardMaterial
-          color={color}
-          metalness={0.3}
-          roughness={0.4}
-        />
-      </mesh>
-
-      {/* Cabin */}
-      <mesh
-        position={[0, 1.15, -0.3]}
-        castShadow
-      >
-        <boxGeometry args={[1.5, 0.65, 2]} />
-        <meshStandardMaterial
-          color="#314b60"
-          roughness={0.2}
-          metalness={0.2}
-        />
-      </mesh>
-
-      {/* Roof */}
-      <mesh position={[0, 1.49, -0.3]} castShadow>
-        <boxGeometry args={[1.52, 0.08, 1.9]} />
-        <meshStandardMaterial color={color} />
-      </mesh>
-
-      {/* Front bumper */}
-      <mesh position={[0, 0.5, 2.23]}>
-        <boxGeometry args={[1.8, 0.2, 0.15]} />
-        <meshStandardMaterial color="#222222" />
-      </mesh>
-
-      {/* Rear bumper */}
-      <mesh position={[0, 0.5, -2.23]}>
-        <boxGeometry args={[1.8, 0.2, 0.15]} />
-        <meshStandardMaterial color="#222222" />
-      </mesh>
-
-      {/* Left headlight */}
-      <mesh position={[-0.62, 0.78, 2.21]}>
-        <boxGeometry args={[0.38, 0.2, 0.06]} />
-        <meshStandardMaterial
-          color="#ffffff"
-          emissive="#fff4cc"
-          emissiveIntensity={0.5}
-        />
-      </mesh>
-
-      {/* Right headlight */}
-      <mesh position={[0.62, 0.78, 2.21]}>
-        <boxGeometry args={[0.38, 0.2, 0.06]} />
-        <meshStandardMaterial
-          color="#ffffff"
-          emissive="#fff4cc"
-          emissiveIntensity={0.5}
-        />
-      </mesh>
-
-      {/* Left tail light */}
-      <mesh position={[-0.62, 0.78, -2.21]}>
-        <boxGeometry args={[0.38, 0.2, 0.06]} />
-        <meshStandardMaterial
-          color="#dc2626"
-          emissive="#dc2626"
-          emissiveIntensity={0.3}
-        />
-      </mesh>
-
-      {/* Right tail light */}
-      <mesh position={[0.62, 0.78, -2.21]}>
-        <boxGeometry args={[0.38, 0.2, 0.06]} />
-        <meshStandardMaterial
-          color="#dc2626"
-          emissive="#dc2626"
-          emissiveIntensity={0.3}
-        />
-      </mesh>
-
-      {/* Front wheels */}
-      <Wheel position={[-0.9, 0.35, 1.4]} />
-      <Wheel position={[0.9, 0.35, 1.4]} />
-
-      {/* Rear wheels */}
-      <Wheel position={[-0.9, 0.35, -1.4]} />
-      <Wheel position={[0.9, 0.35, -1.4]} />
-
-    </group>
-  )
-}
+useGLTF.preload(MODEL_PATH)
 
 export default VehicleModel

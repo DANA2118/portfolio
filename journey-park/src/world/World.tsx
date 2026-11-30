@@ -16,6 +16,7 @@ import WorldColliders from '../physics/WorldColliders'
 
 import VehicleInteraction from '../controls/VehicleInteraction'
 import ThirdPersonCamera from '../camera/ThirdPersonCamera'
+import { Environment } from '@react-three/drei'
 
 function World() {
   const playerBodyRef =
@@ -42,6 +43,12 @@ function World() {
       <Ground />
 
       <Suspense fallback={null}>
+
+        <Environment
+          preset="city"
+          background={false}
+        />
+
         <Physics
           gravity={[0, -9.81, 0]}
           timeStep="vary"
@@ -58,7 +65,6 @@ function World() {
             bodyRef={vehicleBodyRef}
             vehicleRef={vehicleRef}
             position={[6, 0, 6]}
-            color="#2563eb"
           />
 
           <VehicleInteraction
