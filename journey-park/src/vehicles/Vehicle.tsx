@@ -44,7 +44,7 @@ function Vehicle({
         />
 
         <group ref={vehicleRef}>
-          <VehicleModel />
+          <VehicleModel bodyRef={bodyRef} />
         </group>
       </RigidBody>
 

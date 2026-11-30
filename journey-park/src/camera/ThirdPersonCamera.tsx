@@ -41,10 +41,38 @@ function ThirdPersonCamera({
 
   const up = useRef(new THREE.Vector3(0, 1, 0))
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera }, delta) => {
     const controls = controlsRef.current
 
     const mode = useGameStore.getState().mode
+
+    // Speed-sensitive camera field of view
+    if (camera instanceof THREE.PerspectiveCamera) {
+      const speed = useGameStore.getState().vehicleSpeed
+
+      const speedRatio = THREE.MathUtils.clamp(
+        speed / 36,
+        0,
+        1
+      )
+
+      const targetFov =
+        mode === 'DRIVING'
+          ? 50 + speedRatio * 8
+          : 50
+
+      const nextFov = THREE.MathUtils.damp(
+        camera.fov,
+        targetFov,
+        3,
+        Math.min(delta, 0.05)
+      )
+
+      if (Math.abs(camera.fov - nextFov) > 0.001) {
+        camera.fov = nextFov
+        camera.updateProjectionMatrix()
+      }
+    }
 
     const target =
       mode === 'DRIVING'
