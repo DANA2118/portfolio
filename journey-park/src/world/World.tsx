@@ -17,6 +17,8 @@ import WorldColliders from '../physics/WorldColliders'
 import VehicleInteraction from '../controls/VehicleInteraction'
 import ThirdPersonCamera from '../camera/ThirdPersonCamera'
 import { Environment } from '@react-three/drei'
+import { PARK_LAYOUT } from '../config/parkLayout'
+import Park from './Park'
 
 function World() {
   const playerBodyRef =
@@ -55,6 +57,7 @@ function World() {
           updatePriority={-2.5}
         >
           <WorldColliders />
+          <Park />
 
           <Player
             bodyRef={playerBodyRef}
@@ -64,7 +67,7 @@ function World() {
           <Vehicle
             bodyRef={vehicleBodyRef}
             vehicleRef={vehicleRef}
-            position={[6, 0, 6]}
+            position={PARK_LAYOUT.vehicleSpawn}
           />
 
           <VehicleInteraction
