@@ -5,6 +5,7 @@ import {
 } from 'react'
 
 import type { RefObject } from 'react'
+import { PARK_LAYOUT } from '../config/parkLayout'
 
 import {
   RigidBody,
@@ -47,7 +48,7 @@ function Player({
         ref={bodyRef}
         type="kinematicPosition"
         colliders={false}
-        position={[0, 0, 0]}
+        position={PARK_LAYOUT.playerSpawn}
       >
         <CapsuleCollider
           ref={colliderRef}
