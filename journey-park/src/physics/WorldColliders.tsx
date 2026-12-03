@@ -3,40 +3,44 @@ import {
   CuboidCollider,
 } from '@react-three/rapier'
 
+import {
+  PARK_LAYOUT,
+} from '../config/parkLayout'
+
 function WorldColliders() {
+  const halfSize = PARK_LAYOUT.groundSize / 2
+
   return (
     <RigidBody type="fixed" colliders={false}>
-
-      {/* Ground collider */}
+      {/* Ground */}
       <CuboidCollider
-        args={[50, 0.1, 50]}
+        args={[halfSize, 0.1, halfSize]}
         position={[0, -0.1, 0]}
       />
 
       {/* North boundary */}
       <CuboidCollider
-        args={[50, 3, 0.5]}
-        position={[0, 3, 50]}
+        args={[halfSize, 3, 0.5]}
+        position={[0, 3, halfSize]}
       />
 
       {/* South boundary */}
       <CuboidCollider
-        args={[50, 3, 0.5]}
-        position={[0, 3, -50]}
+        args={[halfSize, 3, 0.5]}
+        position={[0, 3, -halfSize]}
       />
 
-      {/* East boundary */}
+      {/* Side boundary */}
       <CuboidCollider
-        args={[0.5, 3, 50]}
-        position={[50, 3, 0]}
+        args={[0.5, 3, halfSize]}
+        position={[halfSize, 3, 0]}
       />
 
-      {/* West boundary */}
+      {/* Opposite side boundary */}
       <CuboidCollider
-        args={[0.5, 3, 50]}
-        position={[-50, 3, 0]}
+        args={[0.5, 3, halfSize]}
+        position={[-halfSize, 3, 0]}
       />
-
     </RigidBody>
   )
 }
