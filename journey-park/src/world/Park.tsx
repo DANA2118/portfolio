@@ -6,9 +6,16 @@ import Lake from './environment/Lake'
 import Bridge from './environment/Bridge'
 import Monument from './environment/Monument'
 
+import Entrance from './environment/Entrance'
+import DirectionSign from './environment/DirectionSign'
+
+import { BRIDGES } from '../config/lakeLayout'
+
+import { mapToWorld } from '../config/parkLayout'
+
 import {
-  BRIDGES,
-} from '../config/lakeLayout'
+  ENTRANCE_LAYOUT,
+} from '../config/entranceLayout'
 
 function Park() {
   return (
@@ -29,6 +36,16 @@ function Park() {
       ))}
 
       <Monument />
+
+      <Entrance />
+
+      <DirectionSign
+        position={mapToWorld(
+          ...ENTRANCE_LAYOUT.parkingSignPosition
+        )}
+        title="VEHICLE PARKING"
+        subtitle="← Park and explore"
+      />
     </group>
   )
 }
