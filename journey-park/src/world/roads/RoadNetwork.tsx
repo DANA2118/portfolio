@@ -25,14 +25,14 @@ function RoadNetwork() {
 
   return (
     <mesh
-      position={[0, 0.04, 0]}
+      position={[0, 0.04, -30 * MAP_SCALE]}
       rotation={[-Math.PI / 2, 0, 0]}
       receiveShadow
     >
       <planeGeometry
         args={[
           400 * MAP_SCALE,
-          460 * MAP_SCALE,
+          520 * MAP_SCALE,
         ]}
       />
 

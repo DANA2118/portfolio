@@ -29,10 +29,9 @@ function DirectionSign({
       position={position}
       rotation={[0, rotation, 0]}
     >
-      {/* Sign support collider */}
       <CuboidCollider
-        args={[0.12, 1.1, 0.12]}
-        position={[0, 1.1, 0]}
+        args={[0.12, 0.75, 0.12]}
+        position={[0, 0.75, 0]}
       />
 
       {/* Stone base */}
@@ -49,10 +48,10 @@ function DirectionSign({
 
       {/* Sign post */}
       <mesh
-        position={[0, 1.1, 0]}
+        position={[0, 0.75, 0]}
         castShadow
       >
-        <boxGeometry args={[0.2, 2.2, 0.2]} />
+        <boxGeometry args={[0.2, 1.5, 0.2]} />
 
         <meshStandardMaterial
           color="#505951"

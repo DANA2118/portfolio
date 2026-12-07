@@ -11,7 +11,7 @@ import type {
 } from '../config/roadLayout'
 
 const MAP_WIDTH = 400
-const MAP_HEIGHT = 460
+const MAP_HEIGHT = 520
 
 const RESOLUTION = 6
 

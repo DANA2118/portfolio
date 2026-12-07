@@ -19,9 +19,9 @@ export function mapToWorld(
 }
 
 export const PARK_LAYOUT = {
-  groundSize: 160,
+  groundSize: 200,
 
-  playerSpawn: mapToWorld(170, 400),
+  playerSpawn: mapToWorld(191, 477),
 
   vehicleSpawn: mapToWorld(130.5, 378),
 
