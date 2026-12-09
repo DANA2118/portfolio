@@ -1,3 +1,4 @@
+
 import { Html } from '@react-three/drei'
 
 import {
@@ -6,6 +7,8 @@ import {
 } from '@react-three/rapier'
 
 import type { Position } from '../../config/parkLayout'
+
+import AboutBuilding from './models/AboutBuilding'
 
 interface BuildingProps {
   name: string
@@ -18,6 +21,10 @@ function Building({
   position,
   color,
 }: BuildingProps) {
+  const isAboutBuilding =
+    name.toLowerCase() === 'about me' ||
+    name.toLowerCase() === 'about'
+
   return (
     <RigidBody
       type="fixed"
@@ -30,33 +37,40 @@ function Building({
         position={[0, 2.7, 0]}
       />
 
-      {/* Main building structure */}
-      <mesh
-        position={[0, 2.5, 0]}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[8, 5, 6]} />
+      {/* Building model */}
+      {isAboutBuilding ? (
+        <AboutBuilding color={color} />
+      ) : (
+        <group>
+          {/* Main building */}
+          <mesh
+            position={[0, 2.5, 0]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[8, 5, 6]} />
 
-        <meshStandardMaterial
-          color={color}
-          roughness={0.8}
-        />
-      </mesh>
+            <meshStandardMaterial
+              color={color}
+              roughness={0.8}
+            />
+          </mesh>
 
-      {/* Building roof */}
-      <mesh
-        position={[0, 5.2, 0]}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[8.4, 0.4, 6.4]} />
+          {/* Building roof */}
+          <mesh
+            position={[0, 5.2, 0]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[8.4, 0.4, 6.4]} />
 
-        <meshStandardMaterial
-          color="#343a40"
-          roughness={0.9}
-        />
-      </mesh>
+            <meshStandardMaterial
+              color="#343a40"
+              roughness={0.9}
+            />
+          </mesh>
+        </group>
+      )}
 
       {/* Building name */}
       <Html
@@ -69,6 +83,7 @@ function Building({
           {name}
         </div>
       </Html>
+
     </RigidBody>
   )
 }
