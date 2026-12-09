@@ -10,6 +10,7 @@ import type { Position } from '../../config/parkLayout'
 
 import AboutBuilding from './models/AboutBuilding'
 import ExperienceBuilding from './models/ExperienceBuilding'
+import ProjectsBuilding from './models/ProjectsBuilding'
 
 interface BuildingProps {
   name: string
@@ -46,6 +47,10 @@ function Building({
       ) : name.toLowerCase().includes('experience') ? (
         <group rotation={[0, Math.PI, 0]}>
           <ExperienceBuilding color={color} />
+        </group>
+      ) : name.toLowerCase().includes('project') ? (
+        <group rotation={[0, Math.PI, 0]}>
+          <ProjectsBuilding color={color} />
         </group>
       ) : (
         <group>
