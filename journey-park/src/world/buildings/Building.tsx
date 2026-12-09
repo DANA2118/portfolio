@@ -38,8 +38,10 @@ function Building({
       />
 
       {/* Building model */}
-      {isAboutBuilding ? (
-        <AboutBuilding color={color} />
+{isAboutBuilding ? (
+  <group rotation={[0, Math.PI, 0]}>
+    <AboutBuilding color={color} />
+  </group>
       ) : (
         <group>
           {/* Main building */}
