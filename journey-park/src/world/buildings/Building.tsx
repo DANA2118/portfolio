@@ -12,6 +12,9 @@ import AboutBuilding from './models/AboutBuilding'
 import ExperienceBuilding from './models/ExperienceBuilding'
 import ProjectsBuilding from './models/ProjectsBuilding'
 import WritingBuilding from './models/WritingBuilding'
+import EducationBuilding from './models/EducationBuilding'
+import SkillsBuilding from './models/SkillsBuilding'
+import ContactBuilding from './models/ContactBuilding'
 
 interface BuildingProps {
   name: string
@@ -56,6 +59,18 @@ function Building({
       ) : name.toLowerCase().includes('writing') ? (
         <group rotation={[0, 0, 0]}>
           <WritingBuilding color={color} />
+        </group>
+      ) : name.toLowerCase().includes('education') ? (
+        <group rotation={[0, Math.PI, 0]}>
+          <EducationBuilding color={color} />
+        </group>
+      ) : name.toLowerCase().includes('skill') ? (
+        <group rotation={[0, Math.PI, 0]}>
+          <SkillsBuilding color={color} />
+        </group>
+      ) : name.toLowerCase().includes('contact') ? (
+        <group rotation={[0, 0, 0]}>
+          <ContactBuilding color={color} />
         </group>
       ) : (
         <group>
