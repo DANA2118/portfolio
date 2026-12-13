@@ -105,16 +105,18 @@ function Building({
       )}
 
       {/* Building name */}
-      <Html
-        position={[0, 6.2, 0]}
-        center
-        distanceFactor={18}
-        style={{ pointerEvents: 'none' }}
-      >
-        <div className="building-label">
-          {name}
-        </div>
-      </Html>
+
+{!name.toLowerCase().includes('education') && (
+  <Html
+    position={[0, 6.2, 0]}
+    center
+    distanceFactor={18}
+    style={{ pointerEvents: 'none' }}
+  >
+    <div className="building-label">{name}</div>
+  </Html>
+)}
+
 
     </RigidBody>
   )
